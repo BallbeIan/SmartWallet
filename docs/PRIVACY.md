@@ -6,7 +6,7 @@ SmartWallet is a personal expense tracker for Android. This page explains what t
 
 ## What SmartWallet stores
 
-Everything you enter (accounts, transactions, categories, budgets, scheduled payments and your settings) is stored **only on your phone**, in the app's private storage. The developer cannot see it, and it is never sent anywhere by the app.
+Everything you enter (accounts, transactions, categories, budgets, scheduled payments and your settings) is stored **only on your phone**, in the app's private storage. quietloop, the publisher, cannot see it, and it is never sent anywhere by the app.
 
 ## No internet access
 
