@@ -15,7 +15,7 @@ All your money in one total, budgets that warn you, and bills that log themselve
 
 [![Download the latest APK](https://img.shields.io/github/v/release/BallbeIan/SmartWallet?label=download%20APK&logo=android&logoColor=white&color=3DDC84)](https://github.com/BallbeIan/SmartWallet/releases/latest)
 
-**[Download the latest APK](https://github.com/BallbeIan/SmartWallet/releases/latest)** · [How to install](#install) · A Google Play release is planned.
+**[Download the latest APK](https://github.com/BallbeIan/SmartWallet/releases/latest)** · [Get it on Google Play](https://play.google.com/store/apps/details?id=app.smartwallet.expensetracker) · [How to install](#install)
 
 <img src="docs/images/feature-graphic.png" alt="Expense Tracker - SmartWallet: budgets, accounts and scheduled bills, with the home and budgets screens" width="760">
 
@@ -52,7 +52,7 @@ SmartWallet needs Android **8.0 (API 26) or newer**.
 
 ### Google Play
 
-A Google Play release is planned. This section will link to it once it is live.
+**[Get it on Google Play](https://play.google.com/store/apps/details?id=app.smartwallet.expensetracker).**
 
 ### GitHub (APK)
 
