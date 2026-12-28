@@ -10,6 +10,8 @@ data class Account(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val initialCents: Long = 0,
+    /** Above zero makes this a savings goal: the balance to reach. */
+    val goalCents: Long = 0,
 )
 
 @Entity(tableName = "categories", indices = [Index("name", unique = true)])

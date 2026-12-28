@@ -61,6 +61,7 @@ fun HomeScreen(vm: WalletViewModel, go: (Int) -> Unit, openSettings: () -> Unit,
     val recurring by vm.recurring.collectAsState()
     val month by vm.month.collectAsState()
     var dialogKind by remember { mutableStateOf<Int?>(null) }
+    var fundingId by remember { mutableStateOf<Long?>(null) }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
 
     val selectedId by vm.selectedAccountId.collectAsState()
@@ -113,6 +114,17 @@ fun HomeScreen(vm: WalletViewModel, go: (Int) -> Unit, openSettings: () -> Unit,
             QuickAction("Income", Icons.Rounded.ArrowDownward, Green, Modifier.weight(1f)) { openDialog(1) }
             QuickAction("Transfer", Icons.Rounded.SwapHoriz, Blue, Modifier.weight(1f)) { if (accounts.size < 2) vm.message.value = "Transfers need two accounts" else openDialog(2) }
             QuickAction("Reports", Icons.Rounded.PieChart, Indigo, Modifier.weight(1f)) { go(TAB_REPORTS) }
+        }
+
+        val goals = accounts.filter { it.goalCents > 0 }
+        if (goals.isNotEmpty()) {
+            SectionHeader("Savings goals")
+            Grouped {
+                goals.forEachIndexed { i, g ->
+                    if (i > 0) Hairline()
+                    GoalRow(g, balances[g.id] ?: 0L, onClick = { go(TAB_ACCOUNTS) }, onAdd = { fundingId = g.id })
+                }
+            }
         }
 
         SectionHeader("Budget")
@@ -170,5 +182,6 @@ fun HomeScreen(vm: WalletViewModel, go: (Int) -> Unit, openSettings: () -> Unit,
         }
     }
 
+    fundingId?.let { id -> AddToGoalDialog(vm, id, accounts, categories) { fundingId = null } }
     dialogKind?.let { k -> TransactionDialog(null, k, accounts, categories, vm::saveTxn, vm::transfer, null, onDismiss = { dialogKind = null }, defaultAccountId = selected?.id) }
 }

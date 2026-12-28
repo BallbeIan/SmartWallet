@@ -197,20 +197,27 @@ fun ConfirmDialog(title: String, body: String, confirm: String = "Delete", onCon
 }
 
 @Composable
-fun AccountDialog(initial: Account?, onSave: (Account) -> Unit, onDelete: (() -> Unit)?, onDismiss: () -> Unit) {
+fun AccountDialog(initial: Account?, onSave: (Account) -> Unit, onDelete: (() -> Unit)?, startAsGoal: Boolean = false, onDismiss: () -> Unit) {
     var name by remember { mutableStateOf(initial?.name.orEmpty()) }
     var balance by remember { mutableStateOf(initial?.let { Money.plain(it.initialCents) } ?: "0.00") }
     val cents = Money.parse(balance)
+    var isGoal by remember { mutableStateOf(initial?.let { it.goalCents > 0 } ?: startAsGoal) }
+    var goal by remember { mutableStateOf(initial?.goalCents?.takeIf { it > 0 }?.let { Money.plain(it) } ?: "") }
+    val goalCents = Money.parse(goal)
     var confirmDelete by remember { mutableStateOf(false) }
     WalletDialog(
-        if (initial == null) "New account" else "Edit account", onDismiss,
-        confirmEnabled = name.isNotBlank() && cents != null,
-        onConfirm = { onSave((initial ?: Account(name = "")).copy(name = name.trim(), initialCents = cents!!)); onDismiss() },
+        (if (initial == null) "New " else "Edit ") + if (isGoal) "goal" else "account", onDismiss,
+        confirmEnabled = name.isNotBlank() && cents != null && (!isGoal || (goalCents != null && goalCents > 0)),
+        onConfirm = { onSave((initial ?: Account(name = "")).copy(name = name.trim(), initialCents = cents!!, goalCents = if (isGoal) goalCents!! else 0)); onDismiss() },
         leading = onDelete?.let { { TextButton({ confirmDelete = true }) { Text("Delete", color = Expense) } } },
     ) {
+        Segmented(listOf("Account", "Savings goal"), if (isGoal) 1 else 0) { isGoal = it == 1 }
         OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true, keyboardOptions = TextKeyboard,
             shape = MaterialTheme.shapes.small, colors = fieldColors())
-        OutlinedTextField(balance, { balance = it }, Modifier.fillMaxWidth(), label = { Text("Starting balance (${currencySymbol()})") }, singleLine = true,
+        if (isGoal) OutlinedTextField(goal, { goal = it }, Modifier.fillMaxWidth(), label = { Text("Goal amount (${currencySymbol()})") }, singleLine = true,
+            isError = goal.isNotEmpty() && goalCents == null, shape = MaterialTheme.shapes.small, colors = fieldColors(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+        OutlinedTextField(balance, { balance = it }, Modifier.fillMaxWidth(), label = { Text("${if (isGoal) "Already saved" else "Starting balance"} (${currencySymbol()})") }, singleLine = true,
             isError = cents == null, shape = MaterialTheme.shapes.small, colors = fieldColors(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
     }
@@ -228,13 +235,14 @@ fun TransactionDialog(
     onTransfer: (from: Long, to: Long, cents: Long, date: Long, note: String) -> Unit,
     onDelete: (() -> Unit)?,
     defaultAccountId: Long? = null,
+    defaultToId: Long? = null,
     onDismiss: () -> Unit,
 ) {
     // kind: 0 expense, 1 income, 2 transfer
     var kind by remember { mutableIntStateOf(if (initial == null) startKind else if (initial.amountCents < 0) 0 else 1) }
     var amount by remember { mutableStateOf(initial?.let { Money.plain(abs(it.amountCents)) } ?: "") }
-    var accountId by remember { mutableStateOf(initial?.accountId ?: accounts.firstOrNull { it.id == defaultAccountId }?.id ?: accounts.firstOrNull()?.id) }
-    var toId by remember { mutableStateOf(accounts.firstOrNull { it.id != accountId }?.id) }
+    var accountId by remember { mutableStateOf(initial?.accountId ?: accounts.firstOrNull { it.id == defaultAccountId }?.id ?: accounts.firstOrNull { it.id != defaultToId }?.id) }
+    var toId by remember { mutableStateOf(defaultToId ?: accounts.firstOrNull { it.id != accountId }?.id) }
     var categoryId by remember { mutableStateOf(initial?.categoryId) }
     var date by remember { mutableStateOf(initial?.localDate() ?: LocalDate.now()) }
     var note by remember { mutableStateOf(initial?.note.orEmpty()) }

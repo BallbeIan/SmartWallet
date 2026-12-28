@@ -54,7 +54,7 @@ suspend fun buildBackup(dao: WalletDao, parts: Parts, settings: JSONObject?, app
     val catName = categories.associate { it.id to it.name }
     val o = JSONObject().put("app", "SmartWallet").put("format", FORMAT).put("appVersion", appVersion).put("exported", LocalDate.now().toString())
 
-    if (parts.accounts) o.put("accounts", accounts.map { JSONObject().put("name", it.name).put("startingBalanceCents", it.initialCents) }.toJsonArray())
+    if (parts.accounts) o.put("accounts", accounts.map { JSONObject().put("name", it.name).put("startingBalanceCents", it.initialCents).put("goalCents", it.goalCents) }.toJsonArray())
     if (parts.categories) o.put("categories", categories.map { JSONObject().put("name", it.name).put("income", it.isIncome).put("color", it.color) }.toJsonArray())
     if (parts.transactions) o.put("transactions", dao.transactionsOnce().filter { !it.isAuto() }.map {
         JSONObject().put("date", it.localDate().toString()).put("account", accName[it.accountId] ?: "")
@@ -92,7 +92,7 @@ suspend fun importSections(db: WalletDb, info: BackupInfo, parts: Parts): Counts
 
     if (parts.accounts) for (a in info.json.optJSONArray("accounts")?.objects().orEmpty()) {
         val name = a.str("name") ?: continue
-        if (name !in accIds) { accIds[name] = dao.insertAccount(Account(name = name, initialCents = a.optLong("startingBalanceCents"))); accountsAdded++ }
+        if (name !in accIds) { accIds[name] = dao.insertAccount(Account(name = name, initialCents = a.optLong("startingBalanceCents"), goalCents = a.optLong("goalCents"))); accountsAdded++ }
     }
     if (parts.categories) for (c in info.json.optJSONArray("categories")?.objects().orEmpty()) {
         val name = c.str("name") ?: continue

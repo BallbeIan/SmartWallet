@@ -21,6 +21,9 @@ fun AccountsScreen(vm: WalletViewModel) {
     var editing by remember { mutableStateOf<Account?>(null) }
     var adding by remember { mutableStateOf(false) }
     var transferring by remember { mutableStateOf(false) }
+    var addingGoal by remember { mutableStateOf(false) }
+    var fundingId by remember { mutableStateOf<Long?>(null) }
+    val (goals, regular) = accounts.partition { it.goalCents > 0 }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val badgeColors = listOf(Blue, Green, Amber, Indigo, Teal, Purple)
 
@@ -36,12 +39,12 @@ fun AccountsScreen(vm: WalletViewModel) {
                     Text(Money.format(balances.values.sum()), style = MaterialTheme.typography.displaySmall.merge(Num), maxLines = 1)
                 }
             }
-            item { SectionHeader("${accounts.size} account${if (accounts.size == 1) "" else "s"}") }
+            item { SectionHeader("${regular.size} account${if (regular.size == 1) "" else "s"}") }
             if (accounts.isEmpty()) item {
                 Text("Add your first account (cash, bank, card…) with the + button.", Modifier.padding(horizontal = 20.dp), color = muted)
-            } else item {
+            } else if (regular.isNotEmpty()) item {
                 Grouped {
-                    accounts.forEachIndexed { i, a ->
+                    regular.forEachIndexed { i, a ->
                         if (i > 0) Hairline(64.dp)
                         val b = balances[a.id] ?: 0L
                         ListRow(a.name, onClick = { editing = a }, leading = { LetterBadge(a.name, badgeColors[i % badgeColors.size]) },
@@ -52,10 +55,23 @@ fun AccountsScreen(vm: WalletViewModel) {
                     }
                 }
             }
+            item { SectionHeader("Savings goals") }
+            item {
+                Grouped {
+                    goals.forEach { g ->
+                        GoalRow(g, balances[g.id] ?: 0L, onClick = { editing = g }, onAdd = { fundingId = g.id })
+                        Hairline()
+                    }
+                    ListRow("New savings goal", subtitle = if (goals.isEmpty()) "Save up for something, like a watch" else null,
+                        onClick = { addingGoal = true }, leading = { Squircle(Icons.Rounded.Add, Green) }, trailing = { Chevron() })
+                }
+            }
         }
     }
 
     if (adding) AccountDialog(null, vm::saveAccount, null) { adding = false }
+    if (addingGoal) AccountDialog(null, vm::saveAccount, null, startAsGoal = true) { addingGoal = false }
+    fundingId?.let { id -> AddToGoalDialog(vm, id, accounts, categories) { fundingId = null } }
     editing?.let { a -> AccountDialog(a, vm::saveAccount, { vm.deleteAccount(a) }) { editing = null } }
     if (transferring) TransactionDialog(null, 2, accounts, categories, vm::saveTxn, vm::transfer, null) { transferring = false }
 }

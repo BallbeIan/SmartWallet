@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface WalletDao {
-    @Query("SELECT * FROM accounts ORDER BY name") fun accounts(): Flow<List<Account>>
+    @Query("SELECT * FROM accounts ORDER BY goalCents > 0, name") fun accounts(): Flow<List<Account>>
     @Query("SELECT * FROM accounts") suspend fun accountsOnce(): List<Account>
     @Query("SELECT * FROM accounts WHERE id = :id") suspend fun accountOnce(id: Long): Account?
     @Query("SELECT COALESCE(SUM(amountCents), 0) FROM transactions WHERE accountId = :id AND date <= :day") suspend fun sumUpTo(id: Long, day: Long): Long
@@ -62,7 +62,7 @@ interface WalletDao {
 
 @Database(
     entities = [Account::class, Category::class, Txn::class, Budget::class, Recurring::class],
-    version = 5,
+    version = 6,
     exportSchema = false,
 )
 abstract class WalletDb : RoomDatabase() {
@@ -109,11 +109,18 @@ abstract class WalletDb : RoomDatabase() {
             }
         }
 
+        // Savings goals.
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `accounts` ADD COLUMN `goalCents` INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         @Volatile private var instance: WalletDb? = null
 
         fun get(context: Context): WalletDb = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context.applicationContext, WalletDb::class.java, "wallet.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build().also { instance = it }
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).build().also { instance = it }
         }
     }
 }
