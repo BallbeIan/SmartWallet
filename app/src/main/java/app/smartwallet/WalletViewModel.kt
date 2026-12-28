@@ -174,6 +174,7 @@ class WalletViewModel(app: Application) : AndroidViewModel(app) {
         return JSONObject()
             .put("currency", Money.code ?: JSONObject.NULL)
             .put("theme", AppTheme.mode.name)
+            .put("excludeGoals", GoalTotals.excluded)
             .put("reminders", JSONObject().put("enabled", Reminders.enabled(c)).put("leadDays", Reminders.leadDays(c)))
             .put("monthEnd", JSONObject().put("enabled", rules.enabled).put("spendingAccount", name(rules.spending))
                 .put("moveSurplus", rules.moveSurplus).put("surplusTarget", name(rules.surplusTarget))
@@ -222,6 +223,7 @@ class WalletViewModel(app: Application) : AndroidViewModel(app) {
         val c = getApplication<Application>()
         if (s.has("currency")) Money.setCurrency(c, if (s.isNull("currency")) null else s.optString("currency").ifBlank { null })
         AppTheme.Mode.entries.firstOrNull { it.name == s.optString("theme") }?.let { AppTheme.set(c, it) }
+        if (s.has("excludeGoals")) GoalTotals.setExcluded(c, s.optBoolean("excludeGoals"))
         s.optJSONObject("reminders")?.let { r ->
             Reminders.setLeadDays(c, r.optInt("leadDays", 1))
             // Switching reminders on needs notification permission; without it they stay off until the user allows it.

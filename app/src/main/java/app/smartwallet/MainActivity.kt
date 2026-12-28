@@ -72,6 +72,7 @@ class MainActivity : FragmentActivity() {
         applySystemBars(AppTheme.isDark)
         // Debug only: `adb shell am start ... --ez demo true` loads sample data without touching the screen.
         app.smartwallet.data.Money.load(this)
+        app.smartwallet.data.GoalTotals.load(this)
         AppLock.onCreate(this)
         Reminders.schedule(this)
         if (BuildConfig.DEBUG && intent.getBooleanExtra("remind", false)) Reminders.runNow(this, force = true)

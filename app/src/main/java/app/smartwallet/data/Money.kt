@@ -48,6 +48,22 @@ object Money {
     fun plain(cents: Long): String = BigDecimal(cents).movePointLeft(2).setScale(2).toPlainString()
 }
 
+/** Whether money in savings goals is left out of the total balance and net worth. Off unless the user switches it on. */
+object GoalTotals {
+    var excluded by mutableStateOf(false)
+        private set
+
+    fun load(c: Context) { excluded = c.getSharedPreferences("settings", Context.MODE_PRIVATE).getBoolean("exclude_goals", false) }
+
+    fun setExcluded(c: Context, value: Boolean) {
+        c.getSharedPreferences("settings", Context.MODE_PRIVATE).edit().putBoolean("exclude_goals", value).apply()
+        excluded = value
+    }
+
+    fun total(accounts: List<Account>, balances: Map<Long, Long>): Long =
+        accounts.filter { !excluded || it.goalCents == 0L }.sumOf { balances[it.id] ?: 0L }
+}
+
 /** A month-end "carried over" entry: a same-account transfer pair, so the balance is unchanged. */
 fun Txn.isCarry() = transferId?.startsWith(AUTO_CARRY) == true
 

@@ -25,7 +25,7 @@ All your money in one total, budgets that warn you, and bills that log themselve
 
 ## What it does
 
-- **All your money, one total.** The home screen shows the total across every account: cash, bank, card, savings, as many as you like. Tap an account to see just that one: its balance, its month, its recent activity.
+- **All your money, one total.** The home screen shows the total across every account: cash, bank, card, savings, as many as you like. A setting can leave savings goals out of that total. Tap an account to see just that one: its balance, its month, its recent activity.
 - **Log it in two taps.** Expense, Income and Transfer are one tap away, with categories, dates and notes. Transfers between your accounts don't count as income or spending.
 - **Savings goals.** Saving for something? Give it a target amount, add money as you go, and watch the bar fill up.
 - **Budgets that warn you.** Set a monthly limit per category and watch the bar turn amber, then red.

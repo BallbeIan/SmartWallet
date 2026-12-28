@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.smartwallet.WalletViewModel
 import app.smartwallet.data.Account
+import app.smartwallet.data.GoalTotals
 import app.smartwallet.data.Money
 
 @Composable
@@ -36,7 +37,7 @@ fun AccountsScreen(vm: WalletViewModel) {
             item {
                 Column(Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
                     Text("Net worth", style = MaterialTheme.typography.bodyMedium, color = muted)
-                    Text(Money.format(balances.values.sum()), style = MaterialTheme.typography.displaySmall.merge(Num), maxLines = 1)
+                    Text(Money.format(GoalTotals.total(accounts, balances)), style = MaterialTheme.typography.displaySmall.merge(Num), maxLines = 1)
                 }
             }
             item { SectionHeader("${regular.size} account${if (regular.size == 1) "" else "s"}") }

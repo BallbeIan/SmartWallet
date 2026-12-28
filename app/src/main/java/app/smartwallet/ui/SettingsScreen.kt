@@ -34,6 +34,7 @@ import app.smartwallet.data.Counts
 import app.smartwallet.data.Parts
 import app.smartwallet.data.isAuto
 import app.smartwallet.data.MonthEnd
+import app.smartwallet.data.GoalTotals
 import app.smartwallet.data.Money
 import java.time.LocalDate
 
@@ -117,6 +118,9 @@ fun SettingsScreen(vm: WalletViewModel, onClose: () -> Unit) {
                     Row(Icons.Rounded.Palette, Blue, "Theme", AppTheme.mode.label) { pickingTheme = true }
                     Hairline(58.dp)
                     Row(Icons.Rounded.AttachMoney, Green, "Currency", "${c.currencyCode} · ${c.symbol}${if (Money.code == null) " (device)" else ""}") { pickingCurrency = true }
+                    Hairline(58.dp)
+                    Row(Icons.Rounded.Savings, Green, "Exclude goals from total", "Leave savings goals out of net worth",
+                        trailing = { AppSwitch(GoalTotals.excluded, { GoalTotals.setExcluded(ctx, it) }) })
                     Hairline(58.dp)
                     Row(Icons.Rounded.Notifications, Amber, "Payment reminders", if (remindersOn) leadLabel(leadDays) else "Off",
                         onClick = if (remindersOn) ({ pickingLead = true }) else null,

@@ -87,7 +87,7 @@ fun HomeScreen(vm: WalletViewModel, go: (Int) -> Unit, openSettings: () -> Unit,
                 Text("Total balance", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = muted)
                 MonthPill(month, vm::shiftMonth)
             }
-            Text(Money.format(balances.values.sum()), Modifier.padding(top = 2.dp), style = MaterialTheme.typography.displaySmall.merge(Num), maxLines = 1)
+            Text(Money.format(GoalTotals.total(accounts, balances)), Modifier.padding(top = 2.dp), style = MaterialTheme.typography.displaySmall.merge(Num), maxLines = 1)
         }
 
         // Which account's money is tracked below.
