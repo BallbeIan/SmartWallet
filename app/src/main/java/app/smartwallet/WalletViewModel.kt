@@ -25,6 +25,14 @@ val CategoryPalette = listOf(
     0xFFFF2D55, 0xFFA2845E, 0xFF5856D6, 0xFF00C7BE, 0xFFFFCC00, 0xFF8E8E93,
 )
 
+private val DefaultExpense = listOf("Groceries", "Rent", "Transport", "Dining", "Utilities", "Health", "Shopping", "Entertainment", "Other")
+private val DefaultIncome = listOf("Salary", "Gifts", "Other income")
+
+/** The categories a new install starts with, in their original colours. */
+val DefaultCategories: List<Category> =
+    DefaultExpense.mapIndexed { i, n -> Category(name = n, isIncome = false, color = CategoryPalette[i % CategoryPalette.size]) } +
+        DefaultIncome.mapIndexed { i, n -> Category(name = n, isIncome = true, color = CategoryPalette[(i + 2) % CategoryPalette.size]) }
+
 class WalletViewModel(app: Application) : AndroidViewModel(app) {
     // Declared before the init block: it runs immediately and uses this lock.
     // Startup seeding and the demo loader can run at the same time; the lock keeps the second one from inserting duplicates.
@@ -69,12 +77,7 @@ class WalletViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun ensureDefaultCategories() = seedLock.withLock {
         if (dao.categoryCount() > 0) return@withLock
-        val expense = listOf("Groceries", "Rent", "Transport", "Dining", "Utilities", "Health", "Shopping", "Entertainment", "Other")
-        val income = listOf("Salary", "Gifts", "Other income")
-        dao.insertCategories(
-            expense.mapIndexed { i, n -> Category(name = n, isIncome = false, color = CategoryPalette[i % CategoryPalette.size]) } +
-                income.mapIndexed { i, n -> Category(name = n, isIncome = true, color = CategoryPalette[(i + 2) % CategoryPalette.size]) }
-        )
+        dao.insertCategories(DefaultCategories)
     }
 
     fun shiftMonth(by: Long) { month.value = month.value.plusMonths(by) }
@@ -115,14 +118,15 @@ class WalletViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // Categories and budgets
-    fun addCategory(name: String, isIncome: Boolean) = launch {
+    fun addCategory(name: String, isIncome: Boolean, color: Long? = null) = launch {
         val clean = name.trim()
         if (clean.isEmpty() || categories.value.any { it.name.equals(clean, true) }) {
             message.value = "Category name is empty or already used"
         } else {
-            dao.insertCategory(Category(name = clean, isIncome = isIncome, color = CategoryPalette[categories.value.size % CategoryPalette.size]))
+            dao.insertCategory(Category(name = clean, isIncome = isIncome, color = color ?: CategoryPalette[categories.value.size % CategoryPalette.size]))
         }
     }
+    fun setCategoryColor(c: Category, color: Long) = launch { dao.updateCategory(c.copy(color = color)) }
     fun deleteCategory(c: Category) = launch { dao.deleteCategory(c) }
 
     fun setBudget(categoryId: Long, cents: Long) = launch {

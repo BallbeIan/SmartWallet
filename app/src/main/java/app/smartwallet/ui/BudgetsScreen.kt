@@ -1,5 +1,9 @@
 package app.smartwallet.ui
 
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -49,7 +53,8 @@ fun BudgetsScreen(vm: WalletViewModel) {
                         val limit = limits[c.id]
                         val s = spent[c.id] ?: 0L
                         Column(Modifier.fillMaxWidth().clickable { editing = c }.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Row {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.padding(end = 10.dp).size(10.dp).clip(CircleShape).background(Color(c.color)))
                                 Text(c.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                                 Text(if (limit != null) "${Money.format(s)} / ${Money.format(limit)}" else Money.format(s),
                                     style = MaterialTheme.typography.bodyMedium.merge(Num), color = if (limit != null && s > limit) Expense else muted)

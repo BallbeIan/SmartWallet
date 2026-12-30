@@ -22,8 +22,8 @@ android {
         applicationId = "app.smartwallet.expensetracker"
         minSdk = 26
         targetSdk = 36
-        versionCode = 16
-        versionName = "2.9"
+        versionCode = 17
+        versionName = "2.10"
     }
 
     signingConfigs {

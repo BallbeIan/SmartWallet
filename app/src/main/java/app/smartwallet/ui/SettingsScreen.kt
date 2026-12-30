@@ -100,6 +100,7 @@ fun SettingsScreen(vm: WalletViewModel, onClose: () -> Unit) {
     var pickingKeep by remember { mutableStateOf(false) }
     var clearing by remember { mutableStateOf(false) }
     var addingCategory by remember { mutableStateOf(false) }
+    var recoloring by remember { mutableStateOf<app.smartwallet.data.Category?>(null) }
     var deleting by remember { mutableStateOf<app.smartwallet.data.Category?>(null) }
 
     val leadLabel = { d: Int -> when (d) { 0 -> "Same day"; 1 -> "1 day before"; else -> "$d days before" } }
@@ -225,13 +226,15 @@ fun SettingsScreen(vm: WalletViewModel, onClose: () -> Unit) {
                         SectionHeader(label)
                         Grouped {
                             list.forEachIndexed { i, c ->
-                                if (i > 0) Hairline(16.dp)
-                                ListRow(c.name, leading = { Box(Modifier.size(12.dp).clip(CircleShape).background(Color(c.color))) },
+                                if (i > 0) Hairline(48.dp)
+                                ListRow(c.name, onClick = { recoloring = c }, leading = { Box(Modifier.size(20.dp).clip(CircleShape).background(Color(c.color))) },
                                     trailing = { IconButton({ deleting = c }) { Icon(Icons.Rounded.Delete, "Delete ${c.name}", tint = MaterialTheme.colorScheme.onSurfaceVariant) } })
                             }
                         }
                     }
                 }
+                Text("Tap a category to change its color.", Modifier.padding(horizontal = 20.dp),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -239,8 +242,9 @@ fun SettingsScreen(vm: WalletViewModel, onClose: () -> Unit) {
     if (addingCategory) {
         var name by remember { mutableStateOf("") }
         var income by remember { mutableStateOf(false) }
+        var color by remember { mutableLongStateOf(app.smartwallet.CategoryPalette[categories.size % app.smartwallet.CategoryPalette.size]) }
         WalletDialog("New category", { addingCategory = false }, "Add", confirmEnabled = name.isNotBlank(),
-            onConfirm = { vm.addCategory(name, income); addingCategory = false }) {
+            onConfirm = { vm.addCategory(name, income, color); addingCategory = false }) {
             OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true, keyboardOptions = TextKeyboard,
                 shape = MaterialTheme.shapes.small, colors = fieldColors())
             SectionLabel("Type")
@@ -248,6 +252,14 @@ fun SettingsScreen(vm: WalletViewModel, onClose: () -> Unit) {
                 Choice("Expense", !income, { income = false }, Expense)
                 Choice("Income", income, { income = true }, Green)
             }
+            SectionLabel("Color")
+            ColorPicker(color) { color = it }
+        }
+    }
+    recoloring?.let { c ->
+        var color by remember(c.id) { mutableLongStateOf(c.color) }
+        WalletDialog("${c.name} color", { recoloring = null }, onConfirm = { vm.setCategoryColor(c, color); recoloring = null }) {
+            ColorPicker(color) { color = it }
         }
     }
     if (settingPin) PinDialog("Set a PIN", requireCurrent = false, onDismiss = { settingPin = false }) { _, new ->

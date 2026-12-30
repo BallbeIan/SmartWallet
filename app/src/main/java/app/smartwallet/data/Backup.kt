@@ -2,6 +2,7 @@ package app.smartwallet.data
 
 import androidx.room.withTransaction
 import app.smartwallet.CategoryPalette
+import app.smartwallet.DefaultCategories
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
@@ -96,7 +97,14 @@ suspend fun importSections(db: WalletDb, info: BackupInfo, parts: Parts): Counts
     }
     if (parts.categories) for (c in info.json.optJSONArray("categories")?.objects().orEmpty()) {
         val name = c.str("name") ?: continue
-        if (name !in catIds) {
+        if (name in catIds) {
+            // A starter category still in its original colour takes the colour from the backup, so a restore onto a new
+            // install brings colours back. A colour picked on this phone is left alone.
+            val original = DefaultCategories.firstOrNull { it.name == name }?.color
+            val existing = dao.categoriesOnce().first { it.name == name }
+            if (c.has("color") && existing.color == original && c.optLong("color") != original)
+                dao.updateCategory(existing.copy(color = c.optLong("color")))
+        } else {
             val color = if (c.has("color")) c.optLong("color") else CategoryPalette[catIds.size % CategoryPalette.size]
             catIds[name] = dao.insertCategory(Category(name = name, isIncome = c.optBoolean("income"), color = color)); categoriesAdded++
         }

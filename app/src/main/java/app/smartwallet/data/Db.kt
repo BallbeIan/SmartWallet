@@ -29,6 +29,7 @@ interface WalletDao {
     @Query("SELECT COUNT(*) FROM categories") suspend fun categoryCount(): Int
     @Insert suspend fun insertCategory(c: Category): Long
     @Insert suspend fun insertCategories(c: List<Category>)
+    @Update suspend fun updateCategory(c: Category)
     @Delete suspend fun deleteCategory(c: Category)
 
     @Query("SELECT * FROM transactions ORDER BY date DESC, id DESC") fun transactions(): Flow<List<Txn>>
